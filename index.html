@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Code Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ╔══════════════════════════════════════════════════════╗ -->
+  <!-- ║  TITLE BAR                                           ║ -->
+  <!-- ╚══════════════════════════════════════════════════════╝ -->
+  <header id="titlebar">
+    <div class="titlebar-logo">
+      <!-- Java-ish logo -->
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect width="20" height="20" rx="4" fill="#1f6feb" opacity="0.15"/>
+        <path d="M7 14c0 0 1.2-.7 2.4-.7 2 0 3.4.7 3.4.7s-1.4-1-1.4-2.4c0-1.2.8-1.9.8-1.9S10.5 10 9 10C7.2 10 6 11.4 6 12.8c0 1 .7 1.7.7 1.7S7.3 14 7 14z"
+              fill="#f89820"/>
+        <path d="M7.2 15.5s-.4.2-.4.5c0 .6 1.3 1 3.2 1 1.9 0 3.2-.4 3.2-1 0-.3-.4-.5-.4-.5"
+              stroke="#f89820" stroke-width="0.8" fill="none"/>
+        <path d="M8 6s.8 1 .8 2-.7 1.5-.7 1.5M10 5s.6 1 .6 1.8-.5 1.2-.5 1.2"
+              stroke="#58a6ff" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+      </svg>
+      Java Code Trainer
+      <span class="logo-badge">BETA</span>
+    </div>
+
+    <div class="titlebar-file" id="titlebar-file">
+      Selecciona un archivo para comenzar
+    </div>
+
+    <div class="titlebar-controls">
+      <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-code)">
+        Ctrl+G: guía &nbsp;·&nbsp; Ctrl+R: reiniciar
+      </span>
+    </div>
+  </header>
+
+  <!-- ╔══════════════════════════════════════════════════════╗ -->
+  <!-- ║  SIDEBAR                                             ║ -->
+  <!-- ╚══════════════════════════════════════════════════════╝ -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path d="M2 3h12M2 8h12M2 13h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Explorador
+    </div>
+
+    <div class="file-tree" id="file-tree">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Mini stats in sidebar -->
+    <div class="sidebar-stats">
+      <h4>Sesión</h4>
+      <div class="stat-row">
+        <span class="stat-label">Archivo</span>
+        <span class="stat-value info" id="sb-stat-file">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Precisión</span>
+        <span class="stat-value" id="sb-stat-accuracy">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Progreso</span>
+        <span class="stat-value" id="sb-stat-completion">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ╔══════════════════════════════════════════════════════╗ -->
+  <!-- ║  EDITOR AREA                                         ║ -->
+  <!-- ╚══════════════════════════════════════════════════════╝ -->
+  <main id="editor-area">
+
+    <!-- Tabs -->
+    <div class="editor-tabs" id="editor-tabs">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Toolbar -->
+    <div class="editor-toolbar" id="editor-toolbar">
+
+      <button class="btn btn-primary active" id="btn-toggle-guide">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z"/>
+          <circle cx="8" cy="8" r="2"/>
+        </svg>
+        Ocultar guía
+      </button>
+
+      <div class="toolbar-sep"></div>
+
+      <button class="btn btn-danger" id="btn-reset">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 8a6 6 0 1 0 .5-2.5M2 2v4h4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Reiniciar
+      </button>
+
+      <div class="toolbar-sep"></div>
+
+      <button class="btn" id="btn-prev">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 3L6 8l4 5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Anterior
+      </button>
+
+      <button class="btn" id="btn-next">
+        Siguiente
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M6 3l4 5-4 5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="toolbar-spacer"></div>
+
+      <!-- Progress bar -->
+      <div class="progress-bar-container">
+        <div class="progress-bar">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-label" id="progress-label">0%</span>
+      </div>
+
+    </div>
+
+    <!-- Code Editor Wrapper -->
+    <div class="editor-wrapper">
+
+      <!-- Line numbers -->
+      <div class="line-numbers" id="line-numbers">
+        <span class="line-number">1</span>
+      </div>
+
+      <!-- Code container: all layers live here -->
+      <div class="code-container" id="code-container">
+
+        <!-- code-inner: stacked rendering layers -->
+        <div class="code-inner" id="code-inner" style="display:none">
+
+          <!-- Layer 1: Guide code (original, dimmed) -->
+          <div class="code-guide guide-visible" id="code-guide" aria-hidden="true"></div>
+
+          <!-- Layer 2: Render (user's code, syntax-highlighted + comparison) -->
+          <div class="code-render" id="code-render" aria-hidden="true"></div>
+
+          <!-- Layer 3: Textarea (invisible text, visible caret) -->
+          <textarea
+            class="code-textarea"
+            id="code-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            aria-label="Editor de código — escribe el código Java aquí"
+          ></textarea>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Welcome Screen (shown when no file loaded — overlay over editor) -->
+    <div class="welcome-screen" id="welcome-screen" style="position:absolute;inset:40px 0 120px var(--sidebar-width);z-index:50;background:var(--bg-editor)">
+      <svg class="welcome-icon" viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="12" fill="#f89820" opacity="0.1"/>
+        <path d="M22 44s4-2 10-2 10 2 10 2" stroke="#f89820" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 48s4-1.5 10-1.5 10 1.5 10 1.5" stroke="#f89820" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <path d="M26 20s2.5 3 2.5 6-2 4.5-2 4.5M32 18s2 3 2 5.5-1.5 3.8-1.5 3.8"
+              stroke="#58a6ff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h2>Java Code Trainer</h2>
+      <p>
+        Selecciona un archivo <kbd>.java</kbd> en el explorador de la
+        izquierda para empezar a practicar.
+      </p>
+      <p style="margin-top:8px; font-size:12px">
+        Escribe encima del código guía y observa el resaltado de sintaxis
+        en tiempo real.
+      </p>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="stats-panel">
+
+      <!-- Accuracy ring -->
+      <div class="accuracy-ring-container">
+        <div class="accuracy-ring">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle class="ring-track" cx="28" cy="28" r="22"/>
+            <circle class="ring-fill" id="ring-fill" cx="28" cy="28" r="22"/>
+          </svg>
+          <div class="ring-label" id="ring-label">100%</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Precisión</span>
+          <span class="stat-card-value" id="stat-accuracy">100%</span>
+          <span class="stat-card-sub">exactitud</span>
+        </div>
+      </div>
+
+      <div class="stats-divider"></div>
+
+      <div class="stat-card">
+        <span class="stat-card-label">Completado</span>
+        <span class="stat-card-value stat-info" id="stat-completion">0%</span>
+        <span class="stat-card-sub">del archivo</span>
+      </div>
+
+      <div class="stats-divider"></div>
+
+      <div class="stat-card">
+        <span class="stat-card-label">Correctas</span>
+        <span class="stat-card-value stat-correct" id="stat-correct">0</span>
+        <span class="stat-card-sub">caracteres</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-card-label">Incorrectas</span>
+        <span class="stat-card-value" id="stat-incorrect">0</span>
+        <span class="stat-card-sub">caracteres</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-card-label">Escritas</span>
+        <span class="stat-card-value" id="stat-typed">0</span>
+        <span class="stat-card-sub">total</span>
+      </div>
+
+      <div class="stats-divider"></div>
+
+      <div class="stat-card">
+        <span class="stat-card-label">Tiempo</span>
+        <span class="stat-card-value" id="stat-time">00:00</span>
+        <span class="stat-card-sub">mm:ss</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-card-label">Velocidad</span>
+        <span class="stat-card-value stat-warning" id="stat-wpm">0</span>
+        <span class="stat-card-sub">WPM</span>
+      </div>
+
+    </div>
+
+    <!-- Completion Banner (shown on 100% correct) -->
+    <div class="completion-banner" id="completion-banner" style="display:none">
+      <div style="font-size:40px;margin-bottom:12px">🎉</div>
+      <h2>¡Archivo completado!</h2>
+      <p>Has escrito el archivo con precisión perfecta.</p>
+
+      <div style="display:flex;gap:16px;justify-content:center;margin-bottom:20px">
+        <div style="text-align:center">
+          <div style="font-family:var(--font-code);font-size:24px;font-weight:700;color:var(--color-correct)" id="banner-accuracy">—</div>
+          <div style="font-size:11px;color:var(--text-muted)">PRECISIÓN</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--font-code);font-size:24px;font-weight:700;color:var(--color-info)" id="banner-time">—</div>
+          <div style="font-size:11px;color:var(--text-muted)">TIEMPO</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--font-code);font-size:24px;font-weight:700;color:var(--color-warning)" id="banner-wpm">—</div>
+          <div style="font-size:11px;color:var(--text-muted)">WPM</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-success" id="banner-next">
+          Siguiente archivo →
+        </button>
+        <button class="btn btn-danger" id="banner-reset">
+          ↺ Reintentar
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Cargando...</div>
+    </div>
+
+  </main>
+
+  <!-- ╔══════════════════════════════════════════════════════╗ -->
+  <!-- ║  STATUS BAR                                          ║ -->
+  <!-- ╚══════════════════════════════════════════════════════╝ -->
+  <footer id="statusbar">
+    <span class="status-mode">MODO PRÁCTICA</span>
+    <span class="status-sep">|</span>
+    <span class="status-item">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 1H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6L9 1z"/>
+        <path d="M9 1v5h4"/>
+      </svg>
+      <span id="sb-file">Sin archivo</span>
+    </span>
+    <span class="status-sep">|</span>
+    <span class="status-item" id="sb-lines">— líneas</span>
+    <span class="status-sep">|</span>
+    <span class="status-item" id="sb-chars">— chars</span>
+    <span class="status-spacer"></span>
+    <span class="status-item" id="sb-encoding">UTF-8</span>
+    <span class="status-sep">|</span>
+    <span class="status-item">Java</span>
+  </footer>
+
+</div><!-- /#app -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── Scripts (order matters) ──────────────────────────── -->
+<script src="js/highlighter.js"></script>
+<script src="js/fileLoader.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Patch: wire up the code-container / code-inner visibility and scrolling -->
+<script>
+(function () {
+  document.addEventListener('DOMContentLoaded', () => {
+    const container  = document.getElementById('code-container');
+    const inner       = document.getElementById('code-inner');
+    const guide      = document.getElementById('code-guide');
+    const render     = document.getElementById('code-render');
+    const textarea   = document.getElementById('code-textarea');
+    const lineNums   = document.getElementById('line-numbers');
+
+    if (!container || !inner || !textarea) return;
+
+    // Size the textarea (and inner) to cover the full content height.
+    // code-container does the real scrolling of the whole stack, so the
+    // guide layer, the render layer, and the textarea's native caret all
+    // move together pixel-for-pixel — clicking lands the caret exactly
+    // where the glyph underneath it is.
+    function sizeInner() {
+      const guideH  = guide  ? guide.scrollHeight  : 0;
+      const renderH = render ? render.scrollHeight : 0;
+      const viewH   = container.clientHeight;
+      const h       = Math.max(viewH, guideH, renderH, 400);
+      textarea.style.height = h + 'px';
+      inner.style.minHeight = h + 'px';
+    }
+
+    new ResizeObserver(sizeInner).observe(container);
+
+    // code-container is the single scroller — keep the line-number
+    // gutter in sync with it.
+    container.addEventListener('scroll', () => {
+      lineNums.scrollTop = container.scrollTop;
+    }, { passive: true });
+
+    // Watch inner becoming visible (app.js sets display:block)
+    const obs = new MutationObserver(sizeInner);
+    obs.observe(inner, { attributes: true, attributeFilter: ['style'] });
+
+    // Expose for app.js
+    window._sizeEditorInner = sizeInner;
+  });
+})();
+</script>
+
+<script>
+// Sidebar stat sync — update sidebar stats whenever main stats update
+(function () {
+  document.addEventListener('DOMContentLoaded', () => {
+    const sbAcc  = document.getElementById('sb-stat-accuracy');
+    const sbComp = document.getElementById('sb-stat-completion');
+    const sbFile = document.getElementById('sb-stat-file');
+
+    // Patch StatsTracker.onUpdate to also update sidebar
+    const origOnUpdate = StatsTracker.onUpdate.bind(StatsTracker);
+    // Re-register after app.js sets its own callback
+    setTimeout(() => {
+      const existingCb = StatsTracker._cb; // we'll intercept differently
+      // Simply listen to DOM mutations on #stat-accuracy
+      const accEl  = document.getElementById('stat-accuracy');
+      const compEl = document.getElementById('stat-completion');
+
+      if (!accEl || !compEl) return;
+
+      const obs = new MutationObserver(() => {
+        if (sbAcc)  sbAcc.textContent  = accEl.textContent;
+        if (sbComp) sbComp.textContent = compEl.textContent;
+        if (sbFile) {
+          const tf = document.getElementById('titlebar-file');
+          const sp = tf && tf.querySelector('span');
+          sbFile.textContent = sp ? sp.textContent : '—';
+        }
+      });
+
+      obs.observe(accEl,  { childList: true, characterData: true, subtree: true });
+      obs.observe(compEl, { childList: true, characterData: true, subtree: true });
+    }, 100);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,974 @@
+/* ============================================================
+   Java Code Trainer — Main Stylesheet
+   Inspired by VS Code dark theme + JetBrains aesthetic
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Color Palette — VS Code Dark+ inspired */
+  --bg-app:        #0d1117;
+  --bg-sidebar:    #161b22;
+  --bg-editor:     #0d1117;
+  --bg-titlebar:   #010409;
+  --bg-statusbar:  #1f6feb;
+  --bg-panel:      #161b22;
+  --bg-hover:      #21262d;
+  --bg-selected:   #1f2937;
+  --bg-input:      #0d1117;
+
+  --border:        #30363d;
+  --border-focus:  #388bfd;
+
+  /* Text */
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #484f58;
+  --text-accent:    #58a6ff;
+
+  /* Java Syntax Colors — Eclipse JDT palette */
+  --syn-keyword:     #cc7832;   /* naranja: public, class, static, if, for, etc. */
+  --syn-type:        #6897bb;   /* celeste/azul claro: String, List, interfaces, tipos JDK */
+  --syn-class:       #1f6feb;   /* azul fuerte: nombres de clases creadas por el usuario */
+  --syn-string:      #6a8759;   /* verde: "cadenas de texto" */
+  --syn-comment:     #7f8c7f;   /* verde/gris apagado: comentarios */
+  --syn-number:      #c9a86a;   /* amarillo apagado: literales numéricos */
+  --syn-method:      #ffc66d;   /* amarillo: métodos y funciones */
+  --syn-constructor: #c9d97a;   /* amarillo verdoso: new X(), constructores */
+  --syn-annotation:  #6897bb;   /* celeste: anotaciones (@Override) */
+  --syn-operator:    #d4d4d4;   /* neutro: { } ( ) [ ] . ; operadores */
+  --syn-punctuation: #d4d4d4;
+  --syn-variable:    #e6edf3;   /* blanco/gris claro: variables, atributos, parámetros */
+  --syn-default:     #e6edf3;
+
+  /* Status colors */
+  --color-correct:   #3fb950;
+  --color-incorrect: #f85149;
+  --color-pending:   #30363d;
+  --color-warning:   #e3b341;
+  --color-info:      #58a6ff;
+
+  /* Sizing */
+  --sidebar-width: 240px;
+  --titlebar-h:    40px;
+  --statusbar-h:   24px;
+  --panel-h:       120px;
+  --font-code:     'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-ui:       'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-size-code: 14px;
+  --line-height-code: 1.6;
+  --tab-size:       2;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App Layout ───────────────────────────────────────────── */
+#app {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) 1fr var(--statusbar-h);
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-areas:
+    "titlebar titlebar"
+    "sidebar  editor"
+    "statusbar statusbar";
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ── Title Bar ────────────────────────────────────────────── */
+#titlebar {
+  grid-area: titlebar;
+  background: var(--bg-titlebar);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  user-select: none;
+  z-index: 100;
+}
+
+.titlebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.titlebar-logo svg {
+  flex-shrink: 0;
+}
+
+.titlebar-logo .logo-badge {
+  background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.titlebar-file {
+  flex: 1;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: var(--font-code);
+}
+
+.titlebar-file span {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.titlebar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+#sidebar {
+  grid-area: sidebar;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 12px 16px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-header svg {
+  opacity: 0.6;
+}
+
+.file-tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.file-tree::-webkit-scrollbar {
+  width: 6px;
+}
+.file-tree::-webkit-scrollbar-track {
+  background: transparent;
+}
+.file-tree::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  border-left: 2px solid transparent;
+  position: relative;
+}
+
+.file-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.file-item.active {
+  background: var(--bg-selected);
+  color: var(--text-primary);
+  border-left-color: var(--border-focus);
+}
+
+.file-item .file-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.file-item .file-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-item .file-progress {
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.file-item.active .file-progress {
+  color: var(--color-correct);
+}
+
+.file-item .file-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.file-item.has-progress .file-dot {
+  background: var(--color-info);
+}
+
+.file-item.completed .file-dot {
+  background: var(--color-correct);
+}
+
+/* Sidebar bottom panel */
+.sidebar-stats {
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-stats h4 {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-family: var(--font-code);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stat-value.good { color: var(--color-correct); }
+.stat-value.bad  { color: var(--color-incorrect); }
+.stat-value.info { color: var(--color-info); }
+
+/* ── Editor Area ──────────────────────────────────────────── */
+#editor-area {
+  grid-area: editor;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-editor);
+  position: relative;
+}
+
+/* Tab bar */
+.editor-tabs {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-titlebar);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 36px;
+  overflow-x: auto;
+}
+
+.editor-tabs::-webkit-scrollbar { display: none; }
+
+.editor-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s;
+  min-width: 0;
+  border-bottom: 1px solid transparent;
+}
+
+.editor-tab.active {
+  background: var(--bg-editor);
+  color: var(--text-primary);
+  border-bottom-color: var(--bg-editor);
+}
+
+.editor-tab .tab-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* Toolbar */
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.btn.btn-primary {
+  background: #1f6feb22;
+  border-color: #388bfd55;
+  color: var(--color-info);
+}
+
+.btn.btn-primary:hover {
+  background: #1f6feb44;
+  border-color: var(--border-focus);
+  color: #79c0ff;
+}
+
+.btn.btn-danger {
+  background: #f8514922;
+  border-color: #f8514955;
+  color: var(--color-incorrect);
+}
+
+.btn.btn-danger:hover {
+  background: #f8514933;
+  border-color: var(--color-incorrect);
+}
+
+.btn.btn-success {
+  background: #3fb95022;
+  border-color: #3fb95055;
+  color: var(--color-correct);
+}
+
+.btn.btn-success:hover {
+  background: #3fb95033;
+  border-color: var(--color-correct);
+}
+
+.btn.active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+/* Progress bar */
+.progress-bar-container {
+  flex: 1;
+  max-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--bg-hover);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1f6feb, #388bfd);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.progress-label {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--text-secondary);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* ── Code Editor ──────────────────────────────────────────── */
+.editor-wrapper {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Line numbers */
+.line-numbers {
+  background: var(--bg-editor);
+  border-right: 1px solid var(--border);
+  padding: 16px 0;
+  min-width: 52px;
+  text-align: right;
+  font-family: var(--font-code);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  color: var(--text-muted);
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.line-number {
+  padding: 0 12px 0 8px;
+  display: block;
+  transition: color 0.1s;
+}
+
+.line-number.active-line {
+  color: var(--text-secondary);
+}
+
+/* Code container — the SINGLE scrollable viewport. All three layers
+   (guide, render, textarea) live inside .code-inner, which grows to the
+   full content size; code-container scrolls that whole stack together,
+   so the guide text, the rendered text, and the textarea's native caret
+   are always pixel-aligned — no transforms, no mirrored scrollTop. */
+.code-container {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+}
+
+.code-container::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.code-container::-webkit-scrollbar-track {
+  background: var(--bg-editor);
+}
+.code-container::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 5px;
+  border: 2px solid var(--bg-editor);
+}
+.code-container::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* code-inner: the actual content area with layers stacked */
+.code-inner {
+  position: relative;
+  padding: 16px 24px;
+  min-width: max-content;
+  /* height is set dynamically in JS */
+}
+
+/* Layer 1: Guide code (original, dimmed) — sits at back */
+.code-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 16px 24px;
+  font-family: var(--font-code);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.22;
+  transition: opacity 0.3s ease;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  z-index: 1;
+  min-width: 100%;
+}
+
+.code-guide.guide-visible {
+  opacity: 0.22;
+}
+
+.code-guide.guide-hidden {
+  opacity: 0;
+}
+
+/* Layer 2: Render layer (user's highlighted + compared text) */
+.code-render {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 16px 24px;
+  font-family: var(--font-code);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  z-index: 2;
+  min-width: 100%;
+}
+
+/* Layer 3: Textarea (invisible text, visible caret) — on top.
+   No independent scrolling: height grows with code-inner (set in JS),
+   and overflow is hidden so the native textarea scrollbar never appears —
+   .code-container is the single real scroller for the whole stack. */
+.code-textarea {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  padding: 16px 24px;
+  font-family: var(--font-code);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  /* Text must be invisible — we render it ourselves in code-render */
+  color: transparent;
+  caret-color: #79c0ff;
+  z-index: 10;
+  white-space: pre;
+  overflow: hidden;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+/* Character-level comparison spans */
+.char-incorrect {
+  background: rgba(248, 81, 73, 0.18);
+  border-bottom: 1.5px solid var(--color-incorrect);
+  color: var(--color-incorrect) !important;
+  border-radius: 1px;
+}
+
+/* Active line highlight */
+.active-line-highlight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--font-size-code) * var(--line-height-code));
+  background: rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Stats Panel ──────────────────────────────────────────── */
+.stats-panel {
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+  height: var(--panel-h);
+  overflow: hidden;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 64px;
+}
+
+.stat-card-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stat-card-value {
+  font-family: var(--font-code);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.stat-card-value.stat-correct  { color: var(--color-correct); }
+.stat-card-value.stat-incorrect { color: var(--color-incorrect); }
+.stat-card-value.stat-info      { color: var(--color-info); }
+.stat-card-value.stat-warning   { color: var(--color-warning); }
+
+.stat-card-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.stats-divider {
+  width: 1px;
+  height: 48px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.accuracy-ring-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.accuracy-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.accuracy-ring svg {
+  transform: rotate(-90deg);
+}
+
+.accuracy-ring .ring-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 4;
+}
+
+.accuracy-ring .ring-fill {
+  fill: none;
+  stroke: var(--color-correct);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 138.23;
+  stroke-dashoffset: 138.23;
+  transition: stroke-dashoffset 0.5s ease, stroke 0.3s;
+}
+
+.accuracy-ring .ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ── Status Bar ───────────────────────────────────────────── */
+#statusbar {
+  grid-area: statusbar;
+  background: var(--bg-statusbar);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 16px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  user-select: none;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.status-item svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.8;
+}
+
+.status-sep {
+  opacity: 0.3;
+}
+
+.status-spacer {
+  flex: 1;
+}
+
+.status-mode {
+  font-weight: 600;
+  background: rgba(0,0,0,0.2);
+  padding: 1px 8px;
+  border-radius: 3px;
+}
+
+/* ── Welcome / Empty State ────────────────────────────────── */
+.welcome-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 40px;
+}
+
+.welcome-screen .welcome-icon {
+  width: 64px;
+  height: 64px;
+  opacity: 0.3;
+}
+
+.welcome-screen h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.welcome-screen p {
+  font-size: 13px;
+  max-width: 320px;
+  line-height: 1.7;
+}
+
+.welcome-screen kbd {
+  display: inline-block;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* ── Loading / Spinner ────────────────────────────────────── */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-editor);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 1000;
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--color-info);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-code);
+}
+
+/* ── Toast Notifications ──────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  bottom: 36px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  animation: toastIn 0.3s ease;
+  pointer-events: auto;
+}
+
+.toast.success { border-left: 3px solid var(--color-correct); }
+.toast.error   { border-left: 3px solid var(--color-incorrect); }
+.toast.info    { border-left: 3px solid var(--color-info); }
+
+@keyframes toastIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+@keyframes toastOut {
+  from { transform: translateX(0);    opacity: 1; }
+  to   { transform: translateX(120%); opacity: 0; }
+}
+
+/* ── Scrollbar syncing ────────────────────────────────────── */
+.synced-scroll {
+  overflow: hidden !important;
+}
+
+/* ── Completion celebration ───────────────────────────────── */
+.completion-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-panel);
+  border: 1px solid var(--color-correct);
+  border-radius: 12px;
+  padding: 32px 40px;
+  text-align: center;
+  z-index: 500;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 40px rgba(63,185,80,0.15);
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes popIn {
+  from { transform: translate(-50%,-50%) scale(0.7); opacity: 0; }
+  to   { transform: translate(-50%,-50%) scale(1);   opacity: 1; }
+}
+
+.completion-banner h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-correct);
+  margin-bottom: 8px;
+}
+
+.completion-banner p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* ── Responsive tweaks ────────────────────────────────────── */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 180px;
+    --font-size-code: 12px;
+    --panel-h: 90px;
+  }
+
+  .stats-panel {
+    gap: 14px;
+    padding: 8px 12px;
+  }
+
+  .stat-card-value {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 540px) {
+  #app {
+    grid-template-columns: 0 1fr;
+  }
+
+  #sidebar {
+    display: none;
+  }
+}
+
+/* ── Syntax highlight token colors ─── (also used in JS) ─── */
+.tok-keyword     { color: var(--syn-keyword); }
+.tok-type        { color: var(--syn-type); }
+.tok-string      { color: var(--syn-string); }
+.tok-comment     { color: var(--syn-comment); font-style: italic; }
+.tok-number      { color: var(--syn-number); }
+.tok-method      { color: var(--syn-method); }
+.tok-class-name  { color: var(--syn-class); font-weight: 600; }
+.tok-constructor { color: var(--syn-constructor); }
+.tok-annotation  { color: var(--syn-annotation); }
+.tok-operator    { color: var(--syn-operator); }
+.tok-default     { color: var(--syn-default); }
+.tok-variable    { color: var(--syn-variable); }
